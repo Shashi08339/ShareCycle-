@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --g:#1D9E75;--gl:#E1F5EE;--gm:#5DCAA5;--gd:#085041;
+  --a:#EF9F27;--al:#FAEEDA;--ad:#633806;
+  --co:#D85A30;--cl:#FAECE7;--cd:#712B13;
+  --bg:var(--color-background-primary);
+  --bg2:var(--color-background-secondary);
+  --bg3:var(--color-background-tertiary);
+  --txt:var(--color-text-primary);
+  --txt2:var(--color-text-secondary);
+  --brd:var(--color-border-tertiary);
+  --brd2:var(--color-border-secondary);
+  --r:var(--border-radius-md);
+  --rl:var(--border-radius-lg);
+}
+body{font-family:var(--font-sans,"Anthropic Sans",sans-serif);background:transparent;color:var(--txt);min-height:600px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+input,select,textarea,button{font-family:inherit}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;min-height:600px}
+.shell{display:flex;flex:1;min-height:560px}
+.sidebar{width:208px;flex-shrink:0;border-right:0.5px solid var(--brd);display:flex;flex-direction:column;background:var(--bg);transition:width .2s}
+.sidebar.collapsed{width:52px}
+.main{flex:1;overflow:auto;display:flex;flex-direction:column;background:var(--bg3)}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 20px;background:var(--bg);border-bottom:0.5px solid var(--brd);flex-shrink:0}
+.page-content{padding:24px;flex:1}
+
+/* ── SIDEBAR ── */
+.logo-row{display:flex;align-items:center;gap:9px;padding:16px 14px 12px;border-bottom:0.5px solid var(--brd);flex-shrink:0}
+.logo-mark{width:30px;height:30px;background:var(--g);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:16px;height:16px}
+.logo-txt{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden}
+.logo-txt span{color:var(--g)}
+.nav-section{padding:8px 8px 4px;font-size:10px;color:var(--txt2);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.sidebar.collapsed .nav-section{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;margin:1px 6px;transition:all .15s;text-decoration:none;color:var(--txt2);font-size:13px;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:var(--bg2);color:var(--txt)}
+.nav-item.active{background:var(--gl);color:var(--gd);font-weight:500}
+.nav-item.active .nav-icon{color:var(--g)}
+.nav-icon{font-size:17px;flex-shrink:0;color:inherit}
+.nav-label{overflow:hidden;text-overflow:ellipsis}
+.sidebar-footer{margin-top:auto;padding:10px 6px;border-top:0.5px solid var(--brd)}
+.collapse-btn{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;border:none;background:transparent;color:var(--txt2);font-size:13px;transition:all .15s}
+.collapse-btn:hover{background:var(--bg2)}
+.badge{font-size:10px;font-weight:500;padding:2px 6px;border-radius:20px;margin-left:auto;flex-shrink:0}
+.badge-green{background:var(--gl);color:var(--gd)}
+.badge-amber{background:var(--al);color:var(--ad)}
+.badge-red{background:#FCEBEB;color:#501313}
+
+/* ── TOPBAR ── */
+.topbar-title{font-size:14px;font-weight:500;flex:1}
+.topbar-search{flex:1;max-width:280px;position:relative}
+.topbar-search input{width:100%;padding:7px 10px 7px 30px;border:0.5px solid var(--brd2);border-radius:7px;font-size:13px;background:var(--bg2);color:var(--txt)}
+.topbar-search i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--txt2)}
+.icon-btn{width:32px;height:32px;border:0.5px solid var(--brd);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;position:relative;color:var(--txt2);font-size:16px;transition:background .15s}
+.icon-btn:hover{background:var(--bg2)}
+.notif-dot{position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--co);border:1.5px solid var(--bg)}
+.user-chip{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border:0.5px solid var(--brd);border-radius:20px;cursor:pointer;transition:background .15s}
+.user-chip:hover{background:var(--bg2)}
+.avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.topbar-sep{width:0.5px;height:20px;background:var(--brd);margin:0 4px}
+
+/* ── CARDS / GRIDS ── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.card{background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--rl);padding:18px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:500}
+.card-link{font-size:12px;color:var(--g);background:transparent;border:none;cursor:pointer;padding:0}
+.metric-card{background:var(--bg2);border-radius:var(--r);padding:14px;border:none}
+.metric-num{font-size:22px;font-weight:500;letter-spacing:-.4px}
+.metric-lbl{font-size:11px;color:var(--txt2);margin-top:2px}
+.metric-delta{font-size:11px;margin-top:6px;color:var(--g)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:8px 10px;font-weight:500;color:var(--txt2);border-bottom:0.5px solid var(--brd);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.tbl td{padding:9px 10px;border-bottom:0.5px solid var(--brd);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg2)}
+.status-pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.pill-green{background:var(--gl);color:var(--gd)}
+.pill-amber{background:var(--al);color:var(--ad)}
+.pill-gray{background:var(--bg2);color:var(--txt2)}
+.pill-red{background:#FCEBEB;color:#501313}
+.pill-blue{background:#E6F1FB;color:#0C447C}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border-radius:7px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;font-weight:500;border:none}
+.btn-primary{background:var(--g);color:#fff}
+.btn-primary:hover{opacity:.88}
+.btn-outline{background:transparent;border:0.5px solid var(--brd2);color:var(--txt)}
+.btn-outline:hover{background:var(--bg2)}
+.btn-ghost{background:transparent;border:none;color:var(--txt2);font-size:12px;cursor:pointer;padding:5px 8px;border-radius:6px}
+.btn-ghost:hover{background:var(--bg2);color:var(--txt)}
+.btn-danger{background:#FCEBEB;border:none;color:#501313}
+.btn-danger:hover{background:#F7C1C1}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* ── FORM ── */
+.form-group{margin-bottom:14px}
+.form-group label{font-size:12px;color:var(--txt2);display:block;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 11px;border:0.5px solid var(--brd2);border-radius:7px;font-size:13px;background:var(--bg);color:var(--txt);transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--g)}
+.form-group textarea{resize:vertical;min-height:72px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── AI BADGE ── */
+.ai-badge{display:inline-flex;align-items:center;gap:4px;background:var(--gl);color:var(--gd);font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px}
+
+/* ── PAGES (hidden/shown) ── */
+.p{display:none}.p.on{display:block}
+
+/* ── LOGIN PAGE ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:600px;background:var(--bg3);padding:24px}
+.login-card{background:var(--bg);border:0.5px solid var(--brd);border-radius:16px;padding:36px 32px;width:100%;max-width:380px}
+.login-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:28px}
+.login-title{font-size:18px;font-weight:500;text-align:center;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--txt2);text-align:center;margin-bottom:24px}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:20px}
+.role-tab{padding:8px;border:0.5px solid var(--brd2);border-radius:8px;cursor:pointer;text-align:center;transition:all .15s;background:var(--bg)}
+.role-tab.sel{border-color:var(--g);background:var(--gl)}
+.role-tab i{font-size:18px;display:block;margin-bottom:3px}
+.role-tab span{font-size:11px;font-weight:500}
+.role-tab.sel i,.role-tab.sel span{color:var(--gd)}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:12px;color:var(--txt2)}
+.divider::before,.divider::after{content:'';flex:1;height:0.5px;background:var(--brd)}
+.social-btn{width:100%;padding:9px;border:0.5px solid var(--brd2);border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:var(--bg);font-size:13px;color:var(--txt);margin-bottom:8px;transition:background .15s}
+.social-btn:hover{background:var(--bg2)}
+.err-msg{background:#FCEBEB;color:#501313;font-size:12px;padding:8px 10px;border-radius:7px;margin-bottom:12px;display:none}
+.err-msg.show{display:block}
+
+/* ── NOTIFICATIONS PANEL ── */
+.notif-panel{position:absolute;right:60px;top:50px;width:320px;background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--rl);box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:100;display:none}
+.notif-panel.open{display:block}
+.notif-hd{padding:14px 16px;border-bottom:0.5px solid var(--brd);font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.notif-item{display:flex;gap:10px;padding:11px 16px;border-bottom:0.5px solid var(--brd);cursor:pointer;transition:background .12s}
+.notif-item:last-child{border-bottom:none}
+.notif-item:hover{background:var(--bg2)}
+.notif-item.unread{background:var(--gl)}
+.notif-dot2{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.notif-body{font-size:12px;line-height:1.5}
+.notif-time{font-size:11px;color:var(--txt2);margin-top:2px}
+
+/* ── PROFILE DROPDOWN ── */
+.profile-drop{position:absolute;right:16px;top:50px;width:220px;background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--rl);box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:100;display:none}
+.profile-drop.open{display:block}
+.profile-drop-hd{padding:14px 16px;border-bottom:0.5px solid var(--brd)}
+.profile-drop-name{font-size:13px;font-weight:500}
+.profile-drop-role{font-size:11px;color:var(--txt2);margin-top:1px}
+.drop-item{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;cursor:pointer;color:var(--txt);transition:background .12s}
+.drop-item:hover{background:var(--bg2)}
+.drop-item.danger{color:#A32D2D}
+
+/* ── SPARKLINE ── */
+.spark{width:100%;height:48px;display:block}
+
+/* ── PROGRESS BARS ── */
+.prog-row{margin-bottom:10px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.prog-label span:last-child{color:var(--txt2)}
+.prog-track{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+
+/* ── TOGGLE ── */
+.toggle{width:36px;height:20px;background:var(--brd2);border-radius:10px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--g)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(16px)}
+
+/* ── DONATE FLOW ── */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.cat-tile{border:0.5px solid var(--brd);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.cat-tile:hover,.cat-tile.sel{border-color:var(--g);background:var(--gl)}
+.cat-tile.sel i{color:var(--g)}
+.cat-tile i{font-size:22px;color:var(--txt2);display:block;margin-bottom:6px;transition:color .15s}
+.cat-tile span{font-size:12px;font-weight:500}
+
+/* ── TRACK STEPS ── */
+.steps-row{display:flex;align-items:center;margin-bottom:20px}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.step:not(:last-child)::after{content:'';position:absolute;top:13px;left:calc(50% + 13px);right:calc(-50% + 13px);height:1.5px;background:var(--brd)}
+.step.done::after{background:var(--g)}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:1;position:relative}
+.step-dot.done{background:var(--g);color:#fff}
+.step-dot.curr{background:var(--gl);border:2px solid var(--g);color:var(--gd)}
+.step-dot.pend{background:var(--bg2);border:1px solid var(--brd2);color:var(--txt2)}
+.step-lbl{font-size:10px;color:var(--txt2);margin-top:5px;text-align:center}
+.step.curr .step-lbl{color:var(--g);font-weight:500}
+
+/* ── CHART BARS ── */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px;margin:8px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-body{width:100%;border-radius:4px 4px 0 0;background:var(--gl);transition:height .6s ease}
+.bar-body.active{background:var(--g)}
+.bar-xlbl{font-size:9px;color:var(--txt2)}
+
+/* ── HERO SECTION ── */
+.dash-hero{background:var(--bg);border:0.5px solid var(--brd);border-radius:14px;padding:24px 28px;margin-bottom:20px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.dash-eyebrow{font-size:10px;font-weight:500;color:var(--g);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.dash-h1{font-size:20px;font-weight:500;line-height:1.3;letter-spacing:-.3px;margin-bottom:8px}
+.dash-h1 em{color:var(--g);font-style:normal}
+.dash-sub{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:16px}
+.hero-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero-stat{background:var(--bg2);border-radius:8px;padding:12px}
+.hstat-n{font-size:18px;font-weight:500;letter-spacing:-.3px}
+.hstat-l{font-size:10px;color:var(--txt2);margin-top:1px}
+
+/* ── ADMIN KPI CARDS ── */
+.kpi-card{background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--rl);padding:16px;display:flex;flex-direction:column;gap:6px}
+.kpi-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:4px}
+.kpi-n{font-size:20px;font-weight:500;letter-spacing:-.3px}
+.kpi-l{font-size:11px;color:var(--txt2)}
+.kpi-d{font-size:11px;color:var(--g);display:flex;align-items:center;gap:3px}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--bg);border-radius:14px;padding:24px;width:440px;max-width:95vw;border:0.5px solid var(--brd)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-title{font-size:15px;font-weight:500}
+
+/* ── SETTINGS ── */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:0.5px solid var(--brd)}
+.settings-row:last-child{border-bottom:none}
+.settings-lbl{font-size:13px;font-weight:500}
+.settings-sub{font-size:12px;color:var(--txt2);margin-top:1px}
+
+/* ── NGO ROW ── */
+.ngo-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--brd);cursor:pointer;transition:background .12s}
+.ngo-row:last-child{border-bottom:none}
+.ngo-row:hover{opacity:.8}
+.ngo-av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+
+/* ── ACTIVITY ── */
+.act-item{display:flex;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--brd)}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.act-txt{font-size:12px;line-height:1.5}
+.act-t{font-size:11px;color:var(--txt2);margin-top:2px}
+</style>
+</head>
+<body>
+<h2 class="sr-only">ShareCycle — full application. Includes login, donor dashboard, donation flow, tracking, impact, NGO directory, admin panel, and settings.</h2>
+<div id="app"></div>
+
+<script>
+// ── STATE ──
+const USERS = [
+  {id:1,name:'Rahul Kumar',email:'donor@sharecycle.in',pass:'donor123',role:'donor',avatar:'RK',color:'#E1F5EE',tc:'#085041'},
+  {id:2,name:'Admin Priya',email:'admin@sharecycle.in',pass:'admin123',role:'admin',avatar:'AP',color:'#FAEEDA',tc:'#633806'},
+  {id:3,name:'NGO Manager',email:'ngo@sharecycle.in', pass:'ngo123',  role:'ngo',  avatar:'NM',color:'#FAECE7',tc:'#712B13'},
+];
+
+let state = {
+  user: JSON.parse(localStorage.getItem('sc_user')||'null'),
+  page: 'dashboard',
+  notifOpen: false,
+  profileOpen: false,
+  sidebarCollapsed: false,
+  selectedCat: 'Clothing',
+  donateStep: 1,
+  modalOpen: false,
+  settings: {
+    emailNotifs: true,
+    smsNotifs: false,
+    publicProfile: true,
+    twoFA: false,
+    darkMode: false,
+  }
+};
+
+function save(){localStorage.setItem('sc_user',JSON.stringify(state.user))}
+function logout(){state.user=null;localStorage.removeItem('sc_user');state.page='dashboard';render()}
+function login(email,pass,role){
+  const u=USERS.find(u=>u.email===email&&u.pass===pass&&u.role===role);
+  if(u){state.user=u;save();render();return true;}
+  return false;
+}
+function nav(pg){state.page=pg;state.notifOpen=false;state.profileOpen=false;render()}
+
+// ── RENDER ROOT ──
+function render(){
+  const app=document.getElementById('app');
+  if(!state.user){app.innerHTML=loginHTML();bindLogin();return;}
+  app.innerHTML=shellHTML();
+  bindShell();
+  const content=document.getElementById('page-area');
+  const pages={
+    dashboard: dashHTML,
+    donate: donateHTML,
+    track: trackHTML,
+    impact: impactHTML,
+    ngos: ngosHTML,
+    admin: adminHTML,
+    settings: settingsHTML,
+  };
+  content.innerHTML=(pages[state.page]||dashHTML)();
+  bindPage();
+}
+
+// ── LOGIN ──
+function loginHTML(){
+  return `<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2S11 5 11 8C11 10.5 9.5 12 8 12.5C6.5 12 5 10.5 5 8C5 5 8 2 8 2Z" fill="rgba(255,255,255,.9)"/><path d="M3.5 6L1.5 8.5L3.5 11" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 6L14.5 8.5L12.5 11" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:17px;font-weight:500">Share<span style="color:var(--g)">Cycle</span></span>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to continue to ShareCycle</div>
+    <div class="role-tabs" id="role-tabs">
+      <div class="role-tab sel" data-role="donor" onclick="selectRole('donor',this)"><i class="ti ti-gift"></i><span>Donor</span></div>
+      <div class="role-tab" data-role="ngo" onclick="selectRole('ngo',this)"><i class="ti ti-building-community"></i><span>NGO</span></div>
+      <div class="role-tab" data-role="admin" onclick="selectRole('admin',this)"><i class="ti ti-shield-lock"></i><span>Admin</span></div>
+    </div>
+    <div class="err-msg" id="err-msg">Incorrect credentials. Try donor@sharecycle.in / donor123</div>
+    <div class="form-group"><label>Email</label><input id="l-email" type="email" placeholder="your@email.com" value="donor@sharecycle.in"></div>
+    <div class="form-group"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" value="donor123"></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:16px"><button class="btn-ghost" style="font-size:12px;color:var(--g);padding:0">Forgot password?</button></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()"><i class="ti ti-login"></i> Sign in</button>
+    <div class="divider">or try demo credentials</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <button class="social-btn" style="font-size:11px;padding:8px 6px" onclick="quickLogin('donor')"><i class="ti ti-gift" style="color:var(--g)"></i>Donor</button>
+      <button class="social-btn" style="font-size:11px;padding:8px 6px" onclick="quickLogin('ngo')"><i class="ti ti-building-community" style="color:var(--a)"></i>NGO</button>
+      <button class="social-btn" style="font-size:11px;padding:8px 6px" onclick="quickLogin('admin')"><i class="ti ti-shield-lock" style="color:var(--co)"></i>Admin</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--txt2);margin-top:16px">By signing in you agree to our <span style="color:var(--g);cursor:pointer">Terms</span> & <span style="color:var(--g);cursor:pointer">Privacy Policy</span></p>
+  </div></div>`;
+}
+let _selRole='donor';
+function selectRole(r,el){
+  _selRole=r;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  const map={donor:['donor@sharecycle.in','donor123'],ngo:['ngo@sharecycle.in','ngo123'],admin:['admin@sharecycle.in','admin123']};
+  document.getElementById('l-email').value=map[r][0];
+  document.getElementById('l-pass').value=map[r][1];
+}
+function doLogin(){
+  const e=document.getElementById('l-email').value;
+  const p=document.getElementById('l-pass').value;
+  const ok=login(e,p,_selRole);
+  if(!ok){document.getElementById('err-msg').classList.add('show');}
+}
+function quickLogin(role){
+  const map={donor:{e:'donor@sharecycle.in',p:'donor123'},ngo:{e:'ngo@sharecycle.in',p:'ngo123'},admin:{e:'admin@sharecycle.in',p:'admin123'}};
+  const m=map[role];
+  _selRole=role;
+  login(m.e,m.p,role);
+}
+function bindLogin(){
+  document.getElementById('l-pass')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+}
+
+// ── SHELL ──
+function shellHTML(){
+  const u=state.user;
+  const navItems={
+    donor:[
+      {id:'dashboard',icon:'ti-layout-dashboard',label:'Dashboard'},
+      {id:'donate',icon:'ti-gift',label:'Donate',badge:'New'},
+      {id:'track',icon:'ti-map-pin',label:'Track'},
+      {id:'impact',icon:'ti-leaf',label:'My Impact'},
+      {id:'ngos',icon:'ti-building-community',label:'NGO Directory'},
+    ],
+    ngo:[
+      {id:'dashboard',icon:'ti-layout-dashboard',label:'Dashboard'},
+      {id:'ngos',icon:'ti-building-community',label:'My NGO'},
+      {id:'track',icon:'ti-map-pin',label:'Incoming Donations'},
+      {id:'impact',icon:'ti-leaf',label:'Impact Report'},
+      {id:'settings',icon:'ti-settings',label:'Settings'},
+    ],
+    admin:[
+      {id:'dashboard',icon:'ti-layout-dashboard',label:'Overview'},
+      {id:'admin',icon:'ti-shield-lock',label:'Admin Panel',badge:'47'},
+      {id:'ngos',icon:'ti-building-community',label:'NGOs'},
+      {id:'track',icon:'ti-map-pin',label:'All Pickups'},
+      {id:'impact',icon:'ti-leaf',label:'Impact Analytics'},
+      {id:'settings',icon:'ti-settings',label:'Settings'},
+    ]
+  };
+  const items=navItems[u.role]||navItems.donor;
+  const sc=state.sidebarCollapsed;
+  return `
+  <div class="shell" style="position:relative">
+    <aside class="sidebar ${sc?'collapsed':''}">
+      <div class="logo-row">
+        <div class="logo-mark"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2S11 5 11 8C11 10.5 9.5 12 8 12.5C6.5 12 5 10.5 5 8C5 5 8 2 8 2Z" fill="rgba(255,255,255,.9)"/><path d="M3.5 6L1.5 8.5L3.5 11" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 6L14.5 8.5L12.5 11" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        ${sc?'':'<span class="logo-txt">Share<span>Cycle</span></span>'}
+      </div>
+      <div style="flex:1;overflow:auto;padding:6px 0">
+        ${sc?'':'<div class="nav-section">Main</div>'}
+        ${items.map(it=>`
+          <div class="nav-item ${state.page===it.id?'active':''}" onclick="nav('${it.id}')" title="${it.label}">
+            <i class="ti ${it.icon} nav-icon"></i>
+            ${sc?'':`<span class="nav-label">${it.label}</span>${it.badge?`<span class="badge ${it.id==='admin'?'badge-red':'badge-green'}">${it.badge}</span>`:''}`}
+          </div>`).join('')}
+      </div>
+      <div class="sidebar-footer">
+        <button class="collapse-btn" onclick="toggleSidebar()" title="${sc?'Expand':'Collapse'}">
+          <i class="ti ${sc?'ti-layout-sidebar-right-expand':'ti-layout-sidebar-right-collapse'}" style="font-size:16px"></i>
+          ${sc?'':'<span style="font-size:12px">Collapse</span>'}
+        </button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span class="topbar-title">${pageTitles[state.page]||'Dashboard'}</span>
+        <div class="topbar-search" style="${['admin','settings'].includes(state.page)?'':''}">
+          <i class="ti ti-search"></i>
+          <input placeholder="Search donations, NGOs…" type="text">
+        </div>
+        <div style="flex:1"></div>
+        <button class="icon-btn" onclick="toggleNotif()" id="notif-btn" aria-label="Notifications">
+          <i class="ti ti-bell" style="font-size:16px"></i>
+          <div class="notif-dot"></div>
+        </button>
+        <div class="topbar-sep"></div>
+        <div class="user-chip" onclick="toggleProfile()">
+          <div class="avatar" style="background:${u.color};color:${u.tc}">${u.avatar}</div>
+          <span style="font-size:12px;font-weight:500">${u.name.split(' ')[0]}</span>
+          <i class="ti ti-chevron-down" style="font-size:12px;color:var(--txt2)"></i>
+        </div>
+      </header>
+      <!-- NOTIFICATIONS PANEL -->
+      <div class="notif-panel ${state.notifOpen?'open':''}" id="notif-panel">
+        <div class="notif-hd"><span>Notifications</span><button class="btn-ghost btn-sm">Mark all read</button></div>
+        ${[
+          {dot:'var(--g)',unread:true,text:'<strong>Mahila Seva Sadan</strong> accepted your clothing donation',t:'2 min ago'},
+          {dot:'var(--a)',unread:true,text:'Pickup scheduled — Suresh will arrive <strong>Mon 10am</strong>',t:'18 min ago'},
+          {dot:'var(--g)',unread:false,text:'34 books delivered to <strong>Bal Vikas Kendra</strong>',t:'1 hr ago'},
+          {dot:'var(--co)',unread:false,text:'New NGO in your area: <strong>Vidya Jyoti</strong> (94% match)',t:'3 hr ago'},
+        ].map(n=>`<div class="notif-item ${n.unread?'unread':''}">
+          <div class="notif-dot2" style="background:${n.dot}"></div>
+          <div><div class="notif-body">${n.text}</div><div class="notif-time">${n.t}</div></div>
+        </div>`).join('')}
+      </div>
+      <!-- PROFILE DROPDOWN -->
+      <div class="profile-drop ${state.profileOpen?'open':''}" id="profile-drop">
+        <div class="profile-drop-hd">
+          <div class="profile-drop-name">${u.name}</div>
+          <div class="profile-drop-role">${u.role.charAt(0).toUpperCase()+u.role.slice(1)} · ${u.email}</div>
+        </div>
+        <div class="drop-item" onclick="nav('settings')"><i class="ti ti-settings" style="font-size:15px"></i>Settings</div>
+        <div class="drop-item" onclick="nav('impact')"><i class="ti ti-leaf" style="font-size:15px"></i>My Impact</div>
+        <div class="drop-item danger" onclick="logout()"><i class="ti ti-logout" style="font-size:15px"></i>Sign out</div>
+      </div>
+      <div class="page-content" id="page-area"></div>
+    </div>
+  </div>`;
+}
+const pageTitles={dashboard:'Dashboard',donate:'New Donation',track:'Track Pickup',impact:'My Impact',ngos:'NGO Directory',admin:'Admin Panel',settings:'Settings'};
+
+function toggleSidebar(){state.sidebarCollapsed=!state.sidebarCollapsed;render()}
+function toggleNotif(){state.notifOpen=!state.notifOpen;state.profileOpen=false;render()}
+function toggleProfile(){state.profileOpen=!state.profileOpen;state.notifOpen=false;render()}
+function bindShell(){
+  document.addEventListener('click',e=>{
+    if(state.notifOpen&&!e.target.closest('#notif-panel')&&!e.target.closest('#notif-btn')){state.notifOpen=false;render();}
+    if(state.profileOpen&&!e.target.closest('#profile-drop')&&!e.target.closest('.user-chip')){state.profileOpen=false;render();}
+  },{once:true});
+}
+
+// ── DASHBOARD ──
+function dashHTML(){
+  const u=state.user;
+  const isAdmin=u.role==='admin';
+  const isNGO=u.role==='ngo';
+  return `
+  <div class="dash-hero">
+    <div>
+      <div class="dash-eyebrow">Circular Economy Platform</div>
+      <h1 class="dash-h1">Give what you don't need.<br><em>Change what someone does.</em></h1>
+      <p class="dash-sub">AI-powered matching connects donations to verified NGOs with doorstep pickup and full transparency.</p>
+      <div style="display:flex;gap:10px">
+        ${u.role==='donor'?`<button class="btn btn-primary" onclick="nav('donate')"><i class="ti ti-plus"></i>New Donation</button><button class="btn btn-outline" onclick="nav('ngos')">Browse NGOs</button>`:''}
+        ${isNGO?`<button class="btn btn-primary" onclick="nav('track')"><i class="ti ti-package"></i>View Incoming</button>`:''}
+        ${isAdmin?`<button class="btn btn-primary" onclick="nav('admin')"><i class="ti ti-shield-lock"></i>Admin Panel</button><button class="btn btn-outline" onclick="nav('impact')">Analytics</button>`:''}
+      </div>
+    </div>
+    <div class="hero-stat-grid">
+      <div class="hero-stat"><div class="hstat-n" style="color:var(--g)">12,847</div><div class="hstat-l">Items donated</div></div>
+      <div class="hero-stat"><div class="hstat-n">98.2%</div><div class="hstat-l">Match rate</div></div>
+      <div class="hero-stat"><div class="hstat-n" style="color:var(--g)">4.3T</div><div class="hstat-l">kg CO₂ offset</div></div>
+      <div class="hero-stat"><div class="hstat-n">847</div><div class="hstat-l">NGO partners</div></div>
+    </div>
+  </div>
+  <div class="grid-4">
+    ${[
+      {icon:'ti-arrows-exchange',ic:'var(--gl)',label:'Active donations',val:'238',d:'+14% this week',dc:'var(--g)'},
+      {icon:'ti-truck',ic:'var(--al)',label:'Pickups today',val:'42',d:'Scheduled',dc:'var(--a)'},
+      {icon:'ti-robot',ic:'#E1F5EE',label:'AI match latency',val:'1.2s',d:'P99 SLA met',dc:'var(--g)'},
+      {icon:'ti-heart',ic:'#FAECE7',label:'People helped',val:'9,204',d:'+28% vs last month',dc:'var(--co)'},
+    ].map(m=>`<div class="kpi-card">
+      <div class="kpi-icon" style="background:${m.ic}"><i class="ti ${m.icon}" style="font-size:16px;color:${m.dc}"></i></div>
+      <div class="kpi-n">${m.val}</div>
+      <div class="kpi-l">${m.label}</div>
+      <div class="kpi-d" style="color:${m.dc}">${m.d}</div>
+    </div>`).join('')}
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Recent activity</span><button class="card-link">View all</button></div>
+      ${[
+        {dot:'var(--g)',t:'Clothes bundle matched to Mahila Seva Sadan',s:'2 min ago · AI confidence 96%'},
+        {dot:'var(--a)',t:'Laptop + 2 tablets pickup scheduled Tue 10am',s:'18 min ago · Driver: Suresh K.'},
+        {dot:'var(--gm)',t:'34 books delivered to Bal Vikas Kendra',s:'1 hr ago · Recipient confirmed'},
+        {dot:'var(--co)',t:'Sofa + dining set awaiting pickup approval',s:'3 hr ago · 2 NGOs matched'},
+        {dot:'var(--g)',t:'Kitchen appliances donated to Asha Foundation',s:'Yesterday · Impact: 8 people'},
+      ].map(a=>`<div class="act-item">
+        <div class="act-dot" style="background:${a.dot}"></div>
+        <div><div class="act-txt">${a.t}</div><div class="act-t">${a.s}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">AI-recommended NGOs</span><span class="ai-badge"><i class="ti ti-sparkles" style="font-size:11px"></i> Vector match</span></div>
+      ${[
+        {av:'MS',bg:'var(--gl)',tc:'var(--gd)',name:'Mahila Seva Sadan',cat:'Women empowerment · Hyderabad',match:'98%',mc:'pill-green'},
+        {av:'BV',bg:'var(--al)',tc:'var(--ad)',name:'Bal Vikas Kendra',cat:'Children education · Guntur',match:'95%',mc:'pill-green'},
+        {av:'AF',bg:'#FAECE7',tc:'#712B13',name:'Asha Foundation',cat:'Food & shelter · Vijayawada',match:'91%',mc:'pill-green'},
+        {av:'GE',bg:'#EAF3DE',tc:'#27500A',name:'Green Earth Initiative',cat:'Environment · Amaravati',match:'84%',mc:'pill-amber'},
+      ].map(n=>`<div class="ngo-row">
+        <div class="ngo-av" style="background:${n.bg};color:${n.tc}">${n.av}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${n.name}</div><div style="font-size:11px;color:var(--txt2)">${n.cat}</div></div>
+        <span class="status-pill ${n.mc}">${n.match}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="card-hd"><span class="card-title">Donations trend — June 2026</span></div>
+    <svg class="spark" viewBox="0 0 620 48" preserveAspectRatio="none">
+      <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1D9E75" stop-opacity=".15"/><stop offset="100%" stop-color="#1D9E75" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0,42L50,38L100,34L150,36L200,28L250,26L300,20L350,17L400,13L450,9L500,7L550,5L620,3 L620,48L0,48Z" fill="url(#sg)"/>
+      <path d="M0,42L50,38L100,34L150,36L200,28L250,26L300,20L350,17L400,13L450,9L500,7L550,5L620,3" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+      <circle cx="620" cy="3" r="3" fill="#1D9E75"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--txt2);margin-top:4px"><span>Jun 1</span><span>Today</span></div>
+  </div>`;
+}
+
+// ── DONATE ──
+function donateHTML(){
+  const cats=[
+    {id:'Clothing',icon:'ti-hanger'},{id:'Electronics',icon:'ti-device-laptop'},
+    {id:'Books',icon:'ti-book'},{id:'Furniture',icon:'ti-sofa'},
+    {id:'Kitchen',icon:'ti-tools-kitchen-2'},{id:'Toys',icon:'ti-puzzle'},
+    {id:'Medical',icon:'ti-stethoscope'},{id:'Other',icon:'ti-dots-circle-horizontal'},
+  ];
+  return `
+  <div style="text-align:center;padding:16px 0 20px;border-bottom:0.5px solid var(--brd);margin-bottom:20px">
+    <h2 style="font-size:18px;font-weight:500;margin-bottom:6px">What would you like to donate?</h2>
+    <p style="font-size:13px;color:var(--txt2)">AI categorises and matches in under 2 seconds. Free doorstep pickup included.</p>
+  </div>
+  <div class="cat-grid">
+    ${cats.map(c=>`<div class="cat-tile ${state.selectedCat===c.id?'sel':''}" onclick="selCat('${c.id}')">
+      <i class="ti ${c.icon}"></i><span>${c.id}</span>
+    </div>`).join('')}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-hd"><span class="card-title">Item details</span><span class="ai-badge"><i class="ti ti-sparkles" style="font-size:11px"></i> AI-assisted</span></div>
+        <div class="form-group"><label>Description</label><textarea placeholder="e.g. 12 cotton shirts, mixed sizes, good condition...">12 cotton shirts, mixed sizes, good condition</textarea></div>
+        <div style="margin-bottom:10px">
+          <div style="font-size:11px;color:var(--txt2);margin-bottom:6px">AI detected tags:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            ${['cotton fabric','adult clothing','mixed sizes','good condition','reusable'].map(t=>`<span style="background:var(--gl);color:var(--gd);font-size:11px;padding:3px 9px;border-radius:20px;cursor:pointer">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0"><label>Quantity</label><input type="number" value="12" min="1"></div>
+          <div class="form-group" style="margin:0"><label>Condition</label><select><option>Good</option><option>Like new</option><option>Fair</option><option>Needs repair</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Pickup details</span></div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0"><label>Address</label><input value="14 Brodipet, Guntur, AP"></div>
+          <div class="form-group" style="margin:0"><label>Pincode</label><input value="522002"></div>
+        </div>
+        <div class="form-group"><label>Preferred slot</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px">
+            ${[['Mon Jun 16','9am–12pm'],['Mon Jun 16','2pm–5pm'],['Tue Jun 17','9am–12pm'],['Tue Jun 17','2pm–5pm'],['Wed Jun 18','9am–12pm'],['Wed Jun 18','2pm–5pm']].map((s,i)=>`
+            <div onclick="this.parentElement.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));this.classList.toggle('sel')" class="slot ${i===0?'sel':''}" style="border:0.5px solid var(--brd2);border-radius:7px;padding:8px 6px;text-align:center;cursor:pointer;font-size:11px;transition:all .15s;${i===0?'border-color:var(--g);background:var(--gl)':''}">
+              <div style="font-weight:500">${s[0]}</div><div style="color:var(--txt2);margin-top:1px">${s[1]}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-hd"><span class="card-title">AI-matched NGOs</span><span class="ai-badge"><i class="ti ti-sparkles" style="font-size:11px"></i> Live</span></div>
+        ${[
+          {av:'BV',bg:'var(--al)',tc:'var(--ad)',name:'Bal Vikas Kendra',cat:'Clothing · Books · Guntur',match:'95%'},
+          {av:'MS',bg:'var(--gl)',tc:'var(--gd)',name:'Mahila Seva Sadan',cat:"Women's clothing · Hyderabad",match:'92%'},
+          {av:'AF',bg:'#FAECE7',tc:'#712B13',name:'Asha Foundation',cat:'Blankets · Clothing · Vijayawada',match:'88%'},
+        ].map(n=>`<div class="ngo-row">
+          <div class="ngo-av" style="background:${n.bg};color:${n.tc}">${n.av}</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500">${n.name}</div><div style="font-size:11px;color:var(--txt2)">${n.cat}</div></div>
+          <span class="status-pill pill-green">${n.match}</span>
+        </div>`).join('')}
+        <div style="margin-top:12px;padding-top:12px;border-top:0.5px solid var(--brd)">
+          <div style="font-size:12px;color:var(--txt2);margin-bottom:8px">Select primary recipient</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-primary btn-sm"><i class="ti ti-check"></i>Bal Vikas Kendra</button>
+            <button class="btn btn-outline btn-sm">Let AI decide</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="background:var(--gl);border-color:#9FE1CB">
+        <div style="font-size:13px;font-weight:500;color:var(--gd);margin-bottom:8px"><i class="ti ti-leaf"></i> Environmental preview</div>
+        <div style="font-size:12px;color:var(--gd);line-height:1.7">
+          Donating 12 clothing items will save approx. <strong>36 kg CO₂</strong> from landfill, extend the product lifecycle by ~3 years, and benefit an estimated <strong>14 people</strong>.
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="alert('Donation submitted! You will receive a confirmation SMS.')"><i class="ti ti-send"></i>Submit donation</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function selCat(c){state.selectedCat=c;render()}
+
+// ── TRACK ──
+function trackHTML(){
+  return `
+  <div style="background:var(--bg);border:0.5px solid var(--brd);border-radius:12px;padding:18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span style="font-size:13px;font-weight:500">Order #SC-8821 · Clothing bundle → Bal Vikas Kendra</span>
+      <span class="status-pill pill-amber">En route</span>
+    </div>
+    <div class="steps-row">
+      ${[['ti-check','Matched','done'],['ti-check','Confirmed','done'],['ti-truck','En route','curr'],['ti-package','Picked up','pend'],['ti-heart','Delivered','pend']].map((s,i,a)=>`
+      <div class="step ${s[2]} ${i<a.length-1&&s[2]==='done'?'done':''}">
+        <div class="step-dot ${s[2]}"><i class="ti ${s[0]}" style="font-size:11px"></i></div>
+        <div class="step-lbl ${s[2]==='curr'?'curr':''}">${s[1]}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <!-- Map mockup -->
+  <div style="background:var(--bg2);border:0.5px solid var(--brd);border-radius:12px;overflow:hidden;margin-bottom:16px">
+    <svg width="100%" viewBox="0 0 620 180" style="display:block">
+      <rect width="620" height="180" fill="var(--color-background-secondary)"/>
+      <line x1="0" y1="45" x2="620" y2="45" stroke="var(--color-border-tertiary)" stroke-width="7" opacity=".35"/>
+      <line x1="0" y1="90" x2="620" y2="90" stroke="var(--color-border-tertiary)" stroke-width="4" opacity=".25"/>
+      <line x1="0" y1="140" x2="620" y2="140" stroke="var(--color-border-tertiary)" stroke-width="7" opacity=".35"/>
+      <line x1="80" y1="0" x2="80" y2="180" stroke="var(--color-border-tertiary)" stroke-width="4" opacity=".25"/>
+      <line x1="200" y1="0" x2="200" y2="180" stroke="var(--color-border-tertiary)" stroke-width="7" opacity=".35"/>
+      <line x1="350" y1="0" x2="350" y2="180" stroke="var(--color-border-tertiary)" stroke-width="4" opacity=".25"/>
+      <line x1="490" y1="0" x2="490" y2="180" stroke="var(--color-border-tertiary)" stroke-width="7" opacity=".35"/>
+      <path d="M530,148 L490,148 L490,90 L350,90 L350,45 L200,45 L200,90 L140,90" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-dasharray="7 4" opacity=".85"/>
+      <circle cx="140" cy="90" r="9" fill="#1D9E75" opacity=".2"/>
+      <circle cx="140" cy="90" r="5" fill="#1D9E75"/>
+      <text x="150" y="82" font-size="10" fill="#1D9E75" font-family="sans-serif">You</text>
+      <circle cx="490" cy="130" r="11" fill="#EF9F27" opacity=".25" style="animation:none"/>
+      <circle cx="490" cy="130" r="6" fill="#EF9F27"/>
+      <text x="502" y="122" font-size="10" fill="#633806" font-family="sans-serif">Driver</text>
+      <circle cx="530" cy="148" r="5" fill="#D85A30"/>
+      <text x="538" y="146" font-size="10" fill="#712B13" font-family="sans-serif">NGO</text>
+    </svg>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Driver</span></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div class="ngo-av" style="background:var(--al);color:var(--ad);width:42px;height:42px;font-size:14px">SK</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500">Suresh Kumar</div>
+          <div style="font-size:11px;color:var(--txt2)">AP 28 AX 4421</div>
+        </div>
+        <div><div style="font-size:12px;color:var(--g);font-weight:500">⭐ 4.9</div><div style="font-size:10px;color:var(--txt2)">312 trips</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--txt2);display:flex;gap:14px">
+        <span><i class="ti ti-clock"></i> ETA 22 min</span>
+        <span><i class="ti ti-map-pin"></i> 8.4 km away</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Donation</span></div>
+      <div style="font-size:12px;line-height:2;color:var(--txt)">
+        <div><span style="color:var(--txt2)">Items:</span> 12 cotton shirts (mixed sizes)</div>
+        <div><span style="color:var(--txt2)">Recipient:</span> Bal Vikas Kendra</div>
+        <div><span style="color:var(--txt2)">Match score:</span> <span style="color:var(--g);font-weight:500">95%</span></div>
+        <div><span style="color:var(--txt2)">Est. impact:</span> ~14 children</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:0">
+    <div class="card-hd"><span class="card-title">All your pickups</span><button class="card-link">Export</button></div>
+    <table class="tbl">
+      <thead><tr><th>Order</th><th>Items</th><th>Recipient</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        ${[
+          ['SC-8821','Clothing (12)','Bal Vikas Kendra','En route','Jun 13'],
+          ['SC-8790','Books (34)','Bal Vikas Kendra','Delivered','Jun 10'],
+          ['SC-8755','Electronics (3)','Mahila Seva Sadan','Delivered','Jun 5'],
+          ['SC-8710','Kitchen (6)','Asha Foundation','Delivered','May 28'],
+          ['SC-8680','Furniture (2)','Pending match','Matching','May 20'],
+        ].map(r=>`<tr>
+          <td style="font-weight:500;color:var(--g)">${r[0]}</td>
+          <td>${r[1]}</td><td>${r[2]}</td>
+          <td><span class="status-pill ${r[3]==='Delivered'?'pill-green':r[3]==='En route'?'pill-amber':r[3]==='Matching'?'pill-blue':'pill-gray'}">${r[3]}</span></td>
+          <td style="color:var(--txt2)">${r[4]}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ── IMPACT ──
+function impactHTML(){
+  return `
+  <div class="grid-3" style="margin-bottom:16px">
+    <div class="card" style="text-align:center">
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:10px">CO₂ offset</div>
+      <div style="width:110px;height:110px;border-radius:50%;border:5px solid var(--gl);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 12px;position:relative">
+        <svg style="position:absolute;inset:-5px" viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="57" fill="none" stroke="var(--g)" stroke-width="5" stroke-dasharray="250 108" stroke-dashoffset="-30" stroke-linecap="round"/></svg>
+        <div style="font-size:24px;font-weight:500;color:var(--g)">847</div>
+        <div style="font-size:10px;color:var(--txt2)">kg CO₂</div>
+      </div>
+      <div style="font-size:11px;color:var(--txt2)">≈ <strong style="color:var(--g)">38 trees</strong> planted</div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:12px">Donation breakdown</div>
+      ${[['Clothing','142 items',80,'var(--g)'],['Books','89 items',50,'var(--gm)'],['Electronics','34 items',19,'var(--a)'],['Furniture','12 items',7,'var(--g)']].map(b=>`
+      <div class="prog-row">
+        <div class="prog-label"><span style="font-size:12px">${b[0]}</span><span>${b[1]}</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${b[2]}%;background:${b[3]}"></div></div>
+      </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:12px;padding-top:10px;border-top:0.5px solid var(--brd)">
+        <span style="color:var(--txt2)">Total</span><span style="font-weight:500;color:var(--g)">277 items</span>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:8px">People impacted</div>
+      <div style="font-size:32px;font-weight:500;color:var(--g);letter-spacing:-1px;text-align:center;margin:8px 0">1,204</div>
+      <div style="font-size:11px;color:var(--txt2);text-align:center;margin-bottom:14px">across 18 NGOs</div>
+      ${[['Children','48%',48,'var(--g)'],['Women','31%',31,'var(--gm)'],['Elderly','21%',21,'var(--a)']].map(b=>`
+      <div class="prog-row">
+        <div class="prog-label"><span style="font-size:12px">${b[0]}</span><span>${b[1]}</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${b[2]}%;background:${b[3]}"></div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hd"><span class="card-title">Monthly donations</span></div>
+    <div class="bar-chart">
+      ${[['Jan',40],['Feb',55],['Mar',48],['Apr',70],['May',88],['Jun',110]].map((b,i,a)=>`
+      <div class="bar-col">
+        <div class="bar-body ${i===a.length-1?'active':''}" style="height:${b[1]*0.7}px"></div>
+        <div class="bar-xlbl">${b[0]}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-title">UN SDGs achieved</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">
+      ${[
+        ['SDG 1 · No poverty','var(--gl)','var(--gd)'],
+        ['SDG 2 · Zero hunger','var(--al)','var(--ad)'],
+        ['SDG 4 · Quality education','#EAF3DE','#27500A'],
+        ['SDG 10 · Reduced inequalities','#E6F1FB','#0C447C'],
+        ['SDG 12 · Responsible consumption','var(--cl)','var(--cd)'],
+        ['SDG 13 · Climate action','var(--gl)','var(--gd)'],
+        ['SDG 17 · Partnerships','#EEEDFE','#3C3489'],
+      ].map(s=>`<span style="background:${s[1]};color:${s[2]};font-size:11px;font-weight:500;padding:5px 10px;border-radius:6px">${s[0]}</span>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── NGOS ──
+function ngosHTML(){
+  const ngos=[
+    {av:'BV',bg:'var(--al)',tc:'var(--ad)',name:'Bal Vikas Kendra',cat:'Children education',loc:'Guntur',match:'95%',status:'Verified',needs:['Clothing','Books','Toys'],beneficiaries:'3,400'},
+    {av:'MS',bg:'var(--gl)',tc:'var(--gd)',name:'Mahila Seva Sadan',cat:'Women empowerment',loc:'Hyderabad',match:'98%',status:'Verified',needs:["Women's clothing",'Sewing machines'],beneficiaries:'1,200'},
+    {av:'AF',bg:'#FAECE7',tc:'#712B13',name:'Asha Foundation',cat:'Food & shelter',loc:'Vijayawada',match:'91%',status:'Verified',needs:['Blankets','Utensils'],beneficiaries:'890'},
+    {av:'GE',bg:'#EAF3DE',tc:'#27500A',name:'Green Earth Initiative',cat:'Environment',loc:'Amaravati',match:'84%',status:'Verified',needs:['Electronics','Cycles'],beneficiaries:'560'},
+    {av:'VJ',bg:'#E6F1FB',tc:'#0C447C',name:'Vidya Jyoti',cat:'Adult literacy',loc:'Nellore',match:'79%',status:'Pending',needs:['Books','Stationery'],beneficiaries:'340'},
+  ];
+  return `
+  <div style="display:flex;gap:10px;margin-bottom:18px;align-items:center">
+    <div style="flex:1;position:relative">
+      <i class="ti ti-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--txt2)"></i>
+      <input style="width:100%;padding:8px 10px 8px 30px;border:0.5px solid var(--brd2);border-radius:7px;font-size:13px;background:var(--bg);color:var(--txt)" placeholder="Search NGOs…">
+    </div>
+    <select style="padding:8px 10px;border:0.5px solid var(--brd2);border-radius:7px;font-size:13px;background:var(--bg);color:var(--txt)">
+      <option>All categories</option><option>Education</option><option>Health</option><option>Women</option>
+    </select>
+    <select style="padding:8px 10px;border:0.5px solid var(--brd2);border-radius:7px;font-size:13px;background:var(--bg);color:var(--txt)">
+      <option>Near me</option><option>Andhra Pradesh</option><option>All India</option>
+    </select>
+    <span class="ai-badge"><i class="ti ti-sparkles" style="font-size:11px"></i> AI-ranked</span>
+  </div>
+  ${ngos.map(n=>`
+  <div style="background:var(--bg);border:0.5px solid var(--brd);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:14px">
+    <div class="ngo-av" style="background:${n.bg};color:${n.tc};width:46px;height:46px;font-size:14px;flex-shrink:0">${n.av}</div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+        <span style="font-size:14px;font-weight:500">${n.name}</span>
+        <span class="status-pill ${n.status==='Verified'?'pill-green':'pill-amber'}" style="font-size:10px">${n.status==='Verified'?'✓ ':''} ${n.status}</span>
+      </div>
+      <div style="font-size:12px;color:var(--txt2);margin-bottom:8px">${n.cat} · ${n.loc} · ${n.beneficiaries} beneficiaries</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${n.needs.map(nd=>`<span style="font-size:11px;padding:3px 8px;border-radius:20px;border:0.5px solid var(--brd2);color:var(--txt2)">${nd}</span>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">
+      <span class="status-pill pill-green" style="font-size:12px">${n.match} match</span>
+      <button class="btn btn-primary btn-sm" onclick="nav('donate')"><i class="ti ti-gift"></i>Donate</button>
+    </div>
+  </div>`).join('')}`;
+}
+
+// ── ADMIN PANEL ──
+function adminHTML(){
+  return `
+  <div class="grid-4" style="margin-bottom:16px">
+    ${[
+      {icon:'ti-users',bg:'var(--gl)',ic:'var(--g)',n:'24,182',l:'Total donors',d:'+312 this week'},
+      {icon:'ti-building-community',bg:'var(--al)',ic:'var(--a)',n:'847',l:'Verified NGOs',d:'12 pending review'},
+      {icon:'ti-gift',bg:'var(--gl)',ic:'var(--g)',n:'₹2.4Cr',l:'Donation value',d:'+18% MoM'},
+      {icon:'ti-alert-triangle',bg:'#FCEBEB',ic:'#A32D2D',n:'7',l:'Flagged items',d:'Needs review'},
+    ].map(k=>`<div class="kpi-card">
+      <div class="kpi-icon" style="background:${k.bg}"><i class="ti ${k.icon}" style="font-size:16px;color:${k.ic}"></i></div>
+      <div class="kpi-n">${k.n}</div>
+      <div class="kpi-l">${k.l}</div>
+      <div class="kpi-d" style="color:${k.ic}">${k.d}</div>
+    </div>`).join('')}
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">NGO approval queue</span><span class="badge badge-amber">12 pending</span></div>
+      <table class="tbl">
+        <thead><tr><th>NGO</th><th>Category</th><th>Submitted</th><th>Action</th></tr></thead>
+        <tbody>
+          ${[
+            ['Vidya Jyoti','Literacy','Jun 12','pending'],
+            ['Hope Trust','Health','Jun 11','pending'],
+            ['EcoSeva','Environment','Jun 10','pending'],
+            ['Navjeevan','Women','Jun 9','pending'],
+          ].map(r=>`<tr>
+            <td style="font-weight:500">${r[0]}</td><td>${r[1]}</td>
+            <td style="color:var(--txt2)">${r[2]}</td>
+            <td><div style="display:flex;gap:5px">
+              <button class="btn btn-primary btn-sm" onclick="alert('NGO ${r[0]} approved!')"><i class="ti ti-check"></i></button>
+              <button class="btn btn-danger btn-sm" onclick="alert('NGO ${r[0]} rejected.')"><i class="ti ti-x"></i></button>
+            </div></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Flagged donations</span><span class="badge badge-red">7 flags</span></div>
+      <table class="tbl">
+        <thead><tr><th>ID</th><th>Item</th><th>Flag reason</th><th>Action</th></tr></thead>
+        <tbody>
+          ${[
+            ['SC-8910','Electronics','Restricted item','Review'],
+            ['SC-8876','Medication','Expired goods','Remove'],
+            ['SC-8834','Clothing','Duplicate entry','Merge'],
+          ].map(r=>`<tr>
+            <td style="color:var(--g);font-weight:500">${r[0]}</td>
+            <td>${r[1]}</td>
+            <td><span class="status-pill pill-red" style="font-size:10px">${r[2]}</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="alert('Reviewing ${r[0]}…')">${r[3]}</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hd"><span class="card-title">All donors</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm"><i class="ti ti-download"></i>Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="alert('Add donor flow…')"><i class="ti ti-user-plus"></i>Add donor</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Name</th><th>Email</th><th>Donations</th><th>Impact</th><th>Joined</th><th>Status</th></tr></thead>
+      <tbody>
+        ${[
+          ['Rahul Kumar','donor@sharecycle.in','18','892 kg CO₂','Jan 2025','Active'],
+          ['Preethi Sharma','preethi@email.com','12','540 kg CO₂','Mar 2025','Active'],
+          ['Anil Reddy','anil@email.com','7','220 kg CO₂','May 2025','Active'],
+          ['Kavya Naidu','kavya@email.com','3','89 kg CO₂','Jun 2025','New'],
+          ['Suresh Babu','sbabu@email.com','0','—','May 2025','Inactive'],
+        ].map(r=>`<tr>
+          <td style="font-weight:500">${r[0]}</td>
+          <td style="color:var(--txt2)">${r[1]}</td>
+          <td style="text-align:center">${r[2]}</td>
+          <td style="color:var(--g)">${r[3]}</td>
+          <td style="color:var(--txt2)">${r[4]}</td>
+          <td><span class="status-pill ${r[5]==='Active'?'pill-green':r[5]==='New'?'pill-blue':'pill-gray'}">${r[5]}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-title">System health</span><span class="status-pill pill-green">All systems operational</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      ${[
+        {l:'API Gateway',v:'99.99%',c:'var(--g)'},
+        {l:'AI Matching',v:'99.7%',c:'var(--g)'},
+        {l:'MongoDB Atlas',v:'100%',c:'var(--g)'},
+        {l:'Redis Cache',v:'99.9%',c:'var(--g)'},
+      ].map(s=>`<div style="text-align:center;padding:12px;background:var(--bg2);border-radius:8px">
+        <div style="font-size:16px;font-weight:500;color:${s.c}">${s.v}</div>
+        <div style="font-size:11px;color:var(--txt2);margin-top:2px">${s.l}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── SETTINGS ──
+function settingsHTML(){
+  const s=state.settings;
+  return `
+  <div style="max-width:560px">
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hd"><span class="card-title">Profile</span></div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:18px;border-bottom:0.5px solid var(--brd)">
+        <div class="avatar" style="width:52px;height:52px;font-size:16px;background:${state.user.color};color:${state.user.tc}">${state.user.avatar}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500">${state.user.name}</div>
+          <div style="font-size:12px;color:var(--txt2)">${state.user.email}</div>
+          <div style="font-size:11px;margin-top:3px"><span class="status-pill pill-green" style="font-size:10px">✓ Verified</span></div>
+        </div>
+        <button class="btn btn-outline btn-sm">Edit photo</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0"><label>Full name</label><input value="${state.user.name}"></div>
+        <div class="form-group" style="margin:0"><label>Phone</label><input value="+91 98765 43210"></div>
+      </div>
+      <div class="form-group"><label>Address</label><input value="14 Brodipet, Guntur, AP 522002"></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:4px" onclick="alert('Profile saved!')"><i class="ti ti-check"></i>Save changes</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hd"><span class="card-title">Notifications</span></div>
+      ${[
+        {k:'emailNotifs',l:'Email notifications',s:'Pickup confirmations, delivery updates'},
+        {k:'smsNotifs',l:'SMS alerts',s:'Real-time driver arrival notifications'},
+      ].map(r=>`<div class="settings-row">
+        <div><div class="settings-lbl">${r.l}</div><div class="settings-sub">${r.s}</div></div>
+        <div class="toggle ${s[r.k]?'on':''}" onclick="toggleSetting('${r.k}')"></div>
+      </div>`).join('')}
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hd"><span class="card-title">Privacy & security</span></div>
+      ${[
+        {k:'publicProfile',l:'Public impact profile',s:'Allow others to see your donation impact'},
+        {k:'twoFA',l:'Two-factor authentication',s:'Extra security on login (SMS OTP)'},
+      ].map(r=>`<div class="settings-row">
+        <div><div class="settings-lbl">${r.l}</div><div class="settings-sub">${r.s}</div></div>
+        <div class="toggle ${s[r.k]?'on':''}" onclick="toggleSetting('${r.k}')"></div>
+      </div>`).join('')}
+      <div class="settings-row">
+        <div><div class="settings-lbl">Change password</div><div class="settings-sub">Last changed 3 months ago</div></div>
+        <button class="btn btn-outline btn-sm" onclick="alert('Password reset email sent!')">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Danger zone</span></div>
+      <div class="settings-row">
+        <div><div class="settings-lbl">Delete account</div><div class="settings-sub">Permanently remove your data</div></div>
+        <button class="btn btn-danger btn-sm" onclick="alert('Please contact support to delete your account.')"><i class="ti ti-trash"></i>Delete</button>
+      </div>
+      <div class="settings-row" style="border-bottom:none">
+        <div><div class="settings-lbl">Sign out</div><div class="settings-sub">Sign out of all devices</div></div>
+        <button class="btn btn-outline btn-sm" onclick="logout()"><i class="ti ti-logout"></i>Sign out</button>
+      </div>
+    </div>
+  </div>`;
+}
+function toggleSetting(k){state.settings[k]=!state.settings[k];render()}
+
+function bindPage(){}
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
